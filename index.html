@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JEE Formula Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--surface2:#1a1a25;--border:#2a2a3a;--accent:#7c6dfa;--accent2:#fa6d8a;--text:#e8e8f0;--muted:#6b6b80;--ph:#5b8efa;--ch:#5efa9a;--ma:#fa9a5b;--font-head:'Syne',sans-serif;--font-mono:'Space Mono',monospace;--hbg:rgba(10,10,15,0.92);--ibg:rgba(10,10,15,0.97)}
+[data-theme="light"]{--bg:#f4f4f8;--surface:#ffffff;--surface2:#f0f0f5;--border:#dddde8;--text:#1a1a2e;--muted:#888899;--hbg:rgba(244,244,248,0.95);--ibg:rgba(244,244,248,0.98)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-head);height:100vh;display:flex;flex-direction:column;overflow:hidden;transition:background .3s,color .3s}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(124,109,250,0.07) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 90% 80%,rgba(250,109,138,0.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.5rem;border-bottom:1px solid var(--border);background:var(--hbg);backdrop-filter:blur(12px);position:relative;z-index:10;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo-text{font-size:17px;font-weight:800;letter-spacing:-.5px}
+.logo-text span{color:var(--accent)}
+.header-right{display:flex;align-items:center;gap:8px}
+.theme-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.theme-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.sub-select{appearance:none;-webkit-appearance:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font-head);font-size:13px;font-weight:700;padding:6px 32px 6px 12px;border-radius:10px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b80' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;transition:border-color .2s}
+.sub-select:focus{outline:none;border-color:var(--accent)}
+.sub-select option{background:var(--surface);color:var(--text)}
+
+/* API key bar */
+.apibar{display:flex;align-items:center;gap:8px;padding:.6rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface2);flex-shrink:0;position:relative;z-index:9}
+.apibar-label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.apibar input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:5px 10px;border-radius:8px;outline:none;transition:border-color .2s}
+.apibar input:focus{border-color:var(--accent)}
+.apibar-save{background:var(--accent);border:none;color:#fff;border-radius:8px;padding:5px 14px;cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:12px;white-space:nowrap;transition:background .2s}
+.apibar-save:hover{background:#6b5ce7}
+.apibar-status{font-size:11px;white-space:nowrap;font-family:var(--font-mono)}
+.status-ok{color:var(--ch)}
+.status-no{color:var(--muted)}
+
+.chat-wrap{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;position:relative;z-index:1;scroll-behavior:smooth}
+.chat-wrap::-webkit-scrollbar{width:3px}
+.chat-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.welcome{text-align:center;padding:3rem 1rem;animation:fadeUp .5s ease}
+.welcome-icon{font-size:44px;margin-bottom:1rem}
+.welcome h2{font-size:26px;font-weight:800;margin-bottom:.4rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.welcome p{color:var(--muted);font-size:13px;font-family:var(--font-mono)}
+
+.msg{display:flex;gap:10px;animation:fadeUp .3s ease;max-width:820px}
+.msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg.bot{align-self:flex-start;width:100%}
+.avatar{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.avatar-bot{background:var(--accent)}
+.avatar-user{background:var(--surface2);border:1px solid var(--border)}
+.bubble{padding:11px 15px;border-radius:14px;line-height:1.6;font-size:14px}
+.bubble-user{background:var(--accent);color:#fff;border-bottom-right-radius:4px;font-weight:600}
+.bubble-bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text);width:100%}
+
+.formula-grid{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.f-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.f-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.f-card.ph::before{background:var(--ph)}
+.f-card.ch::before{background:var(--ch)}
+.f-card.ma::before{background:var(--ma)}
+.f-card:hover{border-color:var(--accent);transform:translateX(3px)}
+.f-card.open{border-color:var(--accent)}
+.f-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.f-topic{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.f-formula{font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:-.3px}
+.f-card.ph .f-formula{color:var(--ph)}
+.f-card.ch .f-formula{color:var(--ch)}
+.f-card.ma .f-formula{color:var(--ma)}
+.f-toggle{font-size:14px;color:var(--muted);flex-shrink:0;transition:transform .2s;margin-top:2px}
+.f-card.open .f-toggle{transform:rotate(180deg)}
+.f-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.f-card.open .f-body{display:block}
+.f-vars{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f-var-row{display:flex;align-items:baseline;gap:8px;font-size:12px}
+.f-var-sym{font-family:var(--font-mono);font-weight:700;min-width:60px;flex-shrink:0}
+.f-card.ph .f-var-sym{color:var(--ph)}
+.f-card.ch .f-var-sym{color:var(--ch)}
+.f-card.ma .f-var-sym{color:var(--ma)}
+.f-var-desc{color:var(--muted);line-height:1.5}
+.f-diagram{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;overflow:hidden}
+.f-diagram svg{width:100%;height:auto;display:block}
+.f-tip{margin-top:10px;padding:8px 12px;background:rgba(124,109,250,0.08);border-left:2px solid var(--accent);border-radius:0 6px 6px 0;font-size:12px;color:var(--muted);font-family:var(--font-mono);line-height:1.6}
+
+.typing{display:flex;align-items:center;gap:4px;padding:10px 14px}
+.dot{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.input-area{padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--ibg);backdrop-filter:blur(12px);position:relative;z-index:10;flex-shrink:0}
+.input-row{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:7px 7px 7px 15px;transition:border-color .2s}
+.input-row:focus-within{border-color:var(--accent)}
+#msgInput{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-head);font-size:14px;font-weight:600}
+#msgInput::placeholder{color:var(--muted);font-weight:400}
+#sendBtn{width:36px;height:36px;border-radius:10px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;flex-shrink:0;color:#fff}
+#sendBtn:hover{background:#6b5ce7;transform:scale(1.06)}
+#sendBtn:active{transform:scale(.95)}
+#sendBtn:disabled{background:var(--border);cursor:not-allowed;transform:none}
+.hint-text{text-align:center;font-size:11px;color:var(--muted);margin-top:7px;font-family:var(--font-mono)}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚛</div>
+    <div class="logo-text">JEE <span>Formula</span> Bot</div>
+  </div>
+  <div class="header-right">
+    <select class="sub-select" id="subjectSel" onchange="setSubject(this.value)">
+      <option value="Physics">⚡ Physics</option>
+      <option value="Chemistry">🧪 Chemistry</option>
+      <option value="Maths">∑ Maths</option>
+    </select>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<div class="apibar">
+  <span class="apibar-label">🔑 API KEY</span>
+  <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off"/>
+  <button class="apibar-save" onclick="saveKey()">Save</button>
+  <span class="apibar-status status-no" id="apiStatus">● not set</span>
+</div>
+
+<div class="chat-wrap" id="chat">
+  <div class="welcome" id="welcome">
+    <div class="welcome-icon">🚀</div>
+    <h2>JEE Formula Bot</h2>
+    <p>// pehle OpenRouter API key dalo upar — phir seedha formula maango</p>
+    <p style="margin-top:.5rem;font-size:11px;color:var(--muted);font-family:var(--font-mono)">
+      key milegi: <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent)">openrouter.ai/keys</a> → Create Key 🔑
+    </p>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <input type="text" id="msgInput" placeholder="kaunsa formula chahiye? seedha likho..." autocomplete="off"/>
+    <button id="sendBtn" onclick="sendMsg()" title="Send">➤</button>
+  </div>
+  <p class="hint-text">Enter dabao — cards pe click karo labels + diagram dekhne ke liye ✦</p>
+</div>
+
+<script>
+let subject = 'Physics';
+let isDark = true;
+let apiKey = localStorage.getItem('jee_openrouter_key') || '';
+const subClass = {Physics:'ph',Chemistry:'ch',Maths:'ma'};
+
+// Init API key display
+if(apiKey){
+  document.getElementById('apiKeyInput').value = apiKey;
+  document.getElementById('apiStatus').textContent = '● ready';
+  document.getElementById('apiStatus').className = 'apibar-status status-ok';
+}
+
+function saveKey(){
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if(!val){ alert('API key daalo pehle!'); return; }
+  apiKey = val;
+  localStorage.setItem('jee_openrouter_key', val);
+  document.getElementById('apiStatus').textContent = '● ready';
+  document.getElementById('apiStatus').className = 'apibar-status status-ok';
+  document.getElementById('msgInput').focus();
+}
+
+function setSubject(s){ subject = s; }
+
+function toggleTheme(){
+  isDark = !isDark;
+  document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+document.getElementById('msgInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+});
+document.getElementById('apiKeyInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') saveKey();
+});
+
+function addMsg(role, content){
+  const welcome = document.getElementById('welcome');
+  if(welcome) welcome.remove();
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg '+role;
+  if(role==='user'){
+    div.innerHTML=`<div class="avatar avatar-user">👤</div><div class="bubble bubble-user">${content}</div>`;
+  } else {
+    div.innerHTML=`<div class="avatar avatar-bot">⚛</div><div class="bubble bubble-bot">${content}</div>`;
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping(){
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className='msg bot'; div.id='typing-indicator';
+  div.innerHTML=`<div class="avatar avatar-bot">⚛</div><div class="bubble bubble-bot"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping(){ const el=document.getElementById('typing-indicator'); if(el)el.remove(); }
+
+function buildVarsHtml(variables){
+  if(!variables||!variables.length) return '';
+  return `<div class="f-vars">${variables.map(v=>`<div class="f-var-row"><span class="f-var-sym">${v.sym}</span><span class="f-var-desc">= ${v.desc}</span></div>`).join('')}</div>`;
+}
+
+function renderFormulas(formulas, sub){
+  const cls = subClass[sub];
+  return formulas.map(f=>`
+    <div class="f-card ${cls}" onclick="this.classList.toggle('open')">
+      <div class="f-top">
+        <div>
+          <div class="f-topic">${f.topic}</div>
+          <div class="f-formula">${f.formula}</div>
+        </div>
+        <div class="f-toggle">▾</div>
+      </div>
+      <div class="f-body">
+        ${buildVarsHtml(f.variables)}
+        ${f.diagram ? `<div class="f-diagram">${f.diagram}</div>` : ''}
+        ${f.tip ? `<div class="f-tip">💡 ${f.tip}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+async function sendMsg(){
+  const inp = document.getElementById('msgInput');
+  const btn = document.getElementById('sendBtn');
+  const text = inp.value.trim();
+  if(!text) return;
+  if(!apiKey){
+    addMsg('bot','⚠️ Pehle API key dalo upar wali bar mein! <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent)">openrouter.ai/keys</a> se milegi 🔑');
+    return;
+  }
+  inp.value=''; btn.disabled=true;
+  addMsg('user', text);
+  showTyping();
+
+  const needsDiagram = (subject==='Physics' || subject==='Maths');
+  const prompt = `You are a JEE expert formula assistant. Subject: ${subject}. Student asked: "${text}"
+
+Generate 6-8 JEE-level formula cards. Respond ONLY with valid JSON, no markdown, no backticks:
+{
+  "reply": "1-2 line Hinglish friendly reply",
+  "formulas": [
+    {
+      "topic": "short topic name",
+      "formula": "formula with unicode math symbols",
+      "variables": [
+        {"sym": "F", "desc": "Net external force (N)"},
+        {"sym": "m", "desc": "Mass of object (kg)"}
+      ],
+      "tip": "one concise JEE exam tip",
+      "diagram": ${needsDiagram ? '"simple inline SVG (width=300 height=130, transparent bg, stroke color #5b8efa for Physics / #fa9a5b for Maths, font-size 11px labels). Only for formulas needing visual (geometry, motion, force diagrams, circuits). null if not needed."' : 'null'}
+    }
+  ]
+}
+Unicode: ² ³ √ π α β θ λ μ Σ ∫ Δ ∞ ≈ ± → × ÷ ω φ`;
+
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${apiKey}`,
+        'HTTP-Referer':'https://jee-formula-bot.local',
+        'X-Title':'JEE Formula Bot'
+      },
+      body:JSON.stringify({
+        model:'google/gemini-2.0-flash-001',
+        messages:[{role:'user',content:prompt}],
+        max_tokens:2000,
+        temperature:0.3
+      })
+    });
+    if(!res.ok){
+      const err = await res.json();
+      throw new Error(err.error?.message || 'API error '+res.status);
+    }
+    const data = await res.json();
+    let raw = data.choices?.[0]?.message?.content || '';
+    raw = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    removeTyping();
+    const html=`<div style="margin-bottom:10px;font-size:14px">${parsed.reply}</div><div class="formula-grid">${renderFormulas(parsed.formulas,subject)}</div>`;
+    addMsg('bot', html);
+  } catch(e){
+    removeTyping();
+    addMsg('bot',`⚠️ Error: ${e.message}<br><small style="color:var(--muted)">API key check karo ya dobara try karo</small>`);
+  }
+  btn.disabled=false;
+  inp.focus();
+}
+</script>
+</body>
+</html>
